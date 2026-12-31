@@ -2,8 +2,8 @@
 (()=>{
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const auto=(navigator.language||'en').slice(0,2),saved=get('mp:lang')||auto;
-const L=['en','fr','ar'].includes(saved)?saved:'en',region=get('mp:region')||'';
-window.LOCALE=L+'-'+(region||{en:'GB',fr:'FR',ar:'TN'}[L])+'-u-nu-latn';
+const L=['en','fr','ar'].includes(saved)?saved:'en';
+window.LOCALE={en:'en-GB-u-nu-latn',fr:'fr-FR-u-nu-latn',ar:'ar-TN-u-nu-latn'}[L];
 document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
 const exact=new Map(),patterns=[],col=L==='fr'?1:2;
 if(L!=='en')`Plan your day and watch it add up.|Planifiez votre journée et voyez-la avancer.|خطط ليومك وشاهد إنجازك يكبر.
@@ -184,12 +184,9 @@ const pick=(label,key,value,list)=>{
  s.onchange=()=>{try{localStorage.setItem(key,s.value)}catch(e){}location.reload()};
  const l=document.createElement('label');l.append(label,s);return l;
 };
-const codes='TN DZ MA LY EG SA AE QA KW JO LB IQ FR BE CH CA US GB DE IT ES NL SE TR IN PK CN JP BR MX NG SN CI ZA AU'.split(' ');
-const names=new Intl.DisplayNames([L],{type:'region'});
 for(const host of document.querySelectorAll('#settings-menu,#auth,.profile-intro')){
  const box=document.createElement('div');box.className='lang-box';
- box.append(pick('Language','mp:lang',L,[['en','English'],['fr','Français'],['ar','العربية']]),
-  pick('Country','mp:region',region,[['','Automatic'],...codes.map(c=>[c,names.of(c)])]));
+ box.append(pick('Language','mp:lang',L,[['en','English'],['fr','Français'],['ar','العربية']]));
  host.append(box);
 }
 if(L!=='en'){
