@@ -11,7 +11,7 @@ tab=v=>{
 };
 addEventListener('scroll',()=>{
  if(!wide.matches||Date.now()<lock)return;
- if(scrollY>0&&scrollY+innerHeight>=document.documentElement.scrollHeight-4)return mark('progress');
+ if(scrollY>0&&scrollY+innerHeight>=document.documentElement.scrollHeight-4)return mark(views[views.length-1].id);
  const marker=innerHeight*.38;
  const sections=views.filter(s=>s.getClientRects().length).map(s=>({id:s.id,rect:s.getBoundingClientRect()}));
  const active=sections.find(s=>s.rect.top<=marker&&s.rect.bottom>marker);
@@ -30,7 +30,9 @@ function hero(){
  const now=today(),a=on(now),left=a.filter(t=>!isDone(t,now)).length,p=rate([now]),h=new Date().getHours();
  $('hello').textContent=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
  $('summary').textContent=!a.length?'Nothing planned for today yet.':!left?'Everything for today is done.':left+(left===1?' task':' tasks')+' left today.';
- $('pct').textContent=p+'%';$('ring').style.setProperty('--r',p);$('ring').classList.toggle('full',p===100);
+ $('pct').textContent=p+'%';
+ const size=a.length?Math.min(a.length,6):3,filled=Math.floor((a.length-left)/(a.length||1)*size);
+ $('stack').replaceChildren(...Array.from({length:size},(_,i)=>el('i',{className:i<filled?'on':''})));$('ring').style.setProperty('--r',p);$('ring').classList.toggle('full',p===100);
 }
 const base=render;render=()=>{base();hero()};
 $('quick').onclick=()=>{go(today());tab('tasks');$('new').focus({preventScroll:true})};

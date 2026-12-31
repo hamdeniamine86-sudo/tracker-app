@@ -2,9 +2,12 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<title>MY PROGRESS</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://ppfyniopmhehtcglukcv.supabase.co wss://ppfyniopmhehtcglukcv.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="errors.js"></script>
+<title>Wakti</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#080d1f">
+<meta name="theme-color" content="#0a0840">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -14,27 +17,29 @@
 </head>
 <body>
 <section id="auth">
- <h1>MY PROGRESS</h1>
+ <h1>Wakti</h1>
  <p class="mute">Plan your day and watch it add up.</p>
+ <div class="auth-tabs" role="group" aria-label="Log in or create an account"><button type="button" data-mode="login" aria-pressed="true">Log in</button><button type="button" data-mode="register" aria-pressed="false">Create account</button></div>
  <form id="login">
   <input type="email" id="email" placeholder="Email" autocomplete="email" required>
   <input type="password" id="password" placeholder="Password (6+ characters)" minlength="6" autocomplete="current-password" required>
-  <button class="primary" value="login">Log in</button><button value="register">Create account</button>
+  <button class="primary" id="auth-go" value="login">Log in</button>
  </form>
  <p id="msg" role="status"></p>
+ <p><a href="privacy.html" style="color:inherit">Privacy policy</a></p>
 </section>
 <div class="wrap" id="app" hidden>
-<header class="row"><div><h1>MY PROGRESS</h1><small id="status" role="status"></small></div><div class="header-actions"><label class="palette-pick" for="palette"><small>Palette</small><select id="palette" aria-label="Choose a color palette"><option value="men">Men</option><option value="woman">Woman</option></select></label><button id="theme" aria-label="Switch theme">◐</button><button id="settings-toggle" aria-label="Open settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="settings-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3H3.7a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/></svg></button><button id="out">Log out</button></div></header>
+<header class="row"><div><h1>Wakti</h1><small id="status" role="status"></small></div><div class="header-actions"><label class="palette-pick" for="palette"><small>Palette</small><select id="palette" aria-label="Choose a color palette"><option value="men">Men</option><option value="woman">Women</option></select></label><button id="theme" aria-label="Switch theme">◐</button><button id="settings-toggle" aria-label="Open settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="settings-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3H3.7a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/></svg></button><button id="out">Log out</button></div></header>
 <div id="settings-layer" class="settings-layer" hidden>
  <button id="settings-backdrop" class="settings-backdrop" type="button" aria-label="Close settings"></button>
  <section id="settings-menu" class="settings-menu" role="dialog" aria-modal="true" aria-labelledby="settings-title">
   <div class="row"><h2 id="settings-title">Settings</h2><button id="settings-close" type="button" aria-label="Close settings">×</button></div>
-  <a id="settings-profile" class="settings-item" href="profile.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span><b>Profile</b><small>Personal information and security</small></span><span class="settings-arrow" aria-hidden="true">›</span></a>
+  <a id="settings-profile" class="settings-item" href="profile.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span><b>Profile</b><small>Personal information and security</small></span><span class="settings-arrow" aria-hidden="true">›</span></a>
  </section>
 </div>
 <section class="hero">
  <div><h2 id="hello"></h2><p id="summary" class="mute"></p><button class="primary" id="quick">Add a task</button></div>
- <div class="ring" id="ring" role="img" aria-label="Today’s completion"><span class="big" id="pct"></span></div>
+ <div class="ring" id="ring" role="img" aria-label="Today’s completion"><svg id="buddy" viewBox="0 0 58 50" aria-hidden="true"><rect x="4" y="2" width="50" height="46" rx="12"/><g class="sleep"><path d="M15 22h9M34 22h9M25 35h8"/></g><g class="awake"><path d="M19 20v3M39 20v3M21 33q8 7 16 0"/></g><g class="party"><path d="M15 23q5-7 10 0M33 23q5-7 10 0M19 31q10 14 20 0z"/></g></svg><div id="stack" aria-hidden="true"></div><span class="big" id="pct"></span></div>
 </section>
 <main>
 <section class="view on" id="tasks">
@@ -48,6 +53,7 @@
    <button id="next" type="button" aria-label="Next day">›</button>
   </div>
  </div>
+ <div id="week"></div>
  <form id="add" class="task-composer">
   <div class="task-entry-row"><label class="visually-hidden" for="new">New task</label><input type="text" id="new" placeholder="e.g. Read for 15 minutes" aria-label="New task" maxlength="200" required><button class="primary">Add task</button></div>
   <details class="optional-options">
@@ -59,6 +65,13 @@
   </details>
  </form>
  <ul id="list" class="task-list"></ul>
+ <details class="category-settings">
+  <summary>Manage task categories</summary>
+  <p class="form-guidance">Categories help group similar tasks, like Reading, Health, or Home.</p>
+  <form id="addcat" class="category-form"><label for="cname">Category name<input type="text" id="cname" placeholder="e.g. Reading" aria-label="New category" maxlength="40" required></label><label for="color">Color<input type="color" id="color" value="#14b8a6" aria-label="Category color"></label><button class="primary">Add category</button></form>
+  <ul id="cats" class="category-list"></ul>
+ </details>
+
  <div id="task-progress" class="task-progress" hidden>
   <div class="meter" id="task-meter" role="progressbar" aria-label="Task completion"><i id="meter"></i></div>
   <small id="count"></small>
@@ -69,26 +82,14 @@
  <div class="cal" id="cal"></div>
 </section>
 <section class="view" id="goals">
- <div class="section-title"><span class="section-kicker">A BIGGER ACHIEVEMENT</span><h2>Goals</h2></div>
- <p class="section-description">Goals are bigger achievements you work toward over time. Progress grows as you complete tasks. For example: <b>“Finish 10 reading sessions.”</b></p>
- <div class="goal-example"><b>How targets work</b><span>Progress starts today. Set how many tasks to complete. Choose a category to count only matching tasks; otherwise, any completed task counts.</span></div>
- <form id="addgoal" class="guided-form goal-form">
-  <label class="field-label" for="gname">What do you want to achieve?<input type="text" id="gname" placeholder="e.g. Complete 10 reading sessions" aria-label="Goal name" maxlength="100" required></label>
-  <label class="field-label" for="target">Target: tasks to complete<input type="number" id="target" min="1" value="10" aria-label="Completed tasks needed" required></label>
-  <details class="optional-options">
-   <summary>Optional: count one category only</summary>
-   <label for="gcat">Category to track<select id="gcat" aria-label="Goal category"></select></label>
-  </details>
-  <button class="primary">Create goal</button>
+ <h2>Goals</h2>
+ <p class="mute">Write a goal, pick when you want to finish it, and tick it when it’s done.</p>
+ <form id="addgoal">
+  <input type="text" id="gname" placeholder="e.g. Read 10 books" aria-label="Goal" maxlength="100" required>
+  <label>Finish by <input type="date" id="gdue" required></label>
+  <button class="primary">Add goal</button>
  </form>
- <div class="list-heading"><h3>Your goals</h3></div>
- <ul id="goals-list" class="goal-list"></ul>
- <details class="category-settings">
-  <summary>Manage task categories</summary>
-  <p class="form-guidance">Categories help group similar tasks, like Reading, Health, or Home.</p>
-  <form id="addcat" class="category-form"><label for="cname">Category name<input type="text" id="cname" placeholder="e.g. Reading" aria-label="New category" maxlength="40" required></label><label for="color">Color<input type="color" id="color" value="#14b8a6" aria-label="Category color"></label><button class="primary">Add category</button></form>
-  <ul id="cats" class="category-list"></ul>
- </details>
+ <ul id="goals-list"></ul>
 </section>
 <section class="view" id="progress">
  <h2>Progress</h2>
@@ -98,12 +99,48 @@
  <ul id="history"></ul>
  <button id="more">Show more</button>
 </section>
+<section class="view" id="health">
+ <h2>Health</h2>
+ <div class="day-card">
+  <div class="row"><h3>Today’s result</h3><span class="big" id="day-score"></span></div>
+  <div id="day-blocks"></div>
+  <p id="day-next"></p>
+  <small>Blocks earned in the last 7 days</small>
+  <div id="day-week"></div>
+ </div>
+ <div class="health-grid">
+  <div class="health-card">
+   <div class="row"><h3>Water</h3><span class="big" id="water-total"></span></div>
+   <div id="water-bar"></div>
+   <p id="water-note" role="status"></p>
+   <form id="addwater"><input type="number" id="water-ml" min="1" max="5000" inputmode="numeric" placeholder="How much did you drink? (ml)" aria-label="Water drunk in ml" required><button class="primary">✓ Confirm water</button></form>
+   <p id="water-done" role="status"></p>
+   <button type="button" class="water-add" data-ml="250">💧 I drank a glass (+250 ml)</button>
+   <p><button type="button" data-ml="250">+250 ml</button> <button type="button" data-ml="500">+500 ml</button> <button type="button" id="water-undo">Undo</button></p>
+   <label for="water-goal">Daily goal (ml) <input type="number" id="water-goal" min="250" max="10000" step="50"></label>
+  </div>
+  <div class="health-card">
+   <div class="row"><h3>Sport</h3><span class="big" id="sport-total"></span></div>
+   <form id="addsport"><input type="text" id="sport-name" placeholder="e.g. Football, walking" aria-label="Activity" maxlength="100" required><input type="number" id="sport-min" min="1" max="1440" value="30" aria-label="Minutes"><button class="primary">Add activity</button></form>
+   <ul id="sports"></ul>
+  </div>
+  <div class="health-card">
+   <h3>Sleep</h3>
+   <div id="moon"><span class="big" id="sleep-total"></span></div>
+   <p id="sleep-note" class="mute"></p>
+   <form id="addsleep"><label>Bedtime <input type="time" id="bed" value="23:00" required></label><label>Wake up <input type="time" id="wake" value="07:00" required></label><button class="primary">Save sleep</button></form>
+  </div>
+ </div>
+</section>
 </main>
 </div>
-<nav id="nav" aria-label="Sections" hidden><button data-v="tasks" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg><span>Tasks</span></button><button data-v="calendar" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg><span>Calendar</span></button><button data-v="goals" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M12 12l8-8"/></svg><span>Goals</span></button><button data-v="progress" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V9M19 20V4"/></svg><span>Progress</span></button></nav>
-<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<nav id="nav" aria-label="Sections" hidden><button data-v="tasks" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg><span>Tasks</span></button><button data-v="calendar" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg><span>Calendar</span></button><button data-v="goals" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M12 12l8-8"/></svg><span>Goals</span></button><button data-v="health" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11Z"/></svg><span>Health</span></button><button data-v="progress" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V9M19 20V4"/></svg><span>Progress</span></button></nav>
+<script crossorigin="anonymous" integrity="sha384-sLWJsCmP+Z4Qn+HgF7Hi64Djta4fZMu0fcgi3uUL3GFV/ubx2G86LPOuMf7+ZIyX" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script src="i18n.js"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
+<script src="health.js"></script>
+<script src="extra.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>

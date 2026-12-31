@@ -2,26 +2,23 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<title>Your Profile | MY PROGRESS</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://ppfyniopmhehtcglukcv.supabase.co wss://ppfyniopmhehtcglukcv.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Your Profile | Wakti</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#080d1f">
+<meta name="theme-color" content="#0a0840">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<script>
-try{
- document.documentElement.dataset.theme=localStorage.getItem('mp:theme')||'dark';
- const palette=localStorage.getItem('mp:palette');
- if(palette==='men'||palette==='woman')document.documentElement.dataset.palette=palette;
-}catch(e){}
-</script>
+<script src="errors.js"></script>
+<script src="theme.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body class="profile-page">
 <div class="wrap profile-shell">
  <header class="profile-page-header">
-  <a class="profile-brand" href="index.html">MY PROGRESS</a>
+  <a class="profile-brand" href="index.html">Wakti</a>
   <a class="profile-back" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h12"/></svg><span>Back to dashboard</span></a>
  </header>
  <main class="profile-main">
@@ -72,10 +69,21 @@ try{
      <p id="profile-password-msg" class="form-status" role="status" aria-live="polite"></p>
     </div>
    </section>
+   <section class="profile-card" aria-labelledby="delete-heading">
+    <h2 id="delete-heading">Delete account</h2>
+    <p>This permanently deletes your account and everything saved in it. It can’t be undone.</p>
+    <form id="profile-delete-form" class="profile-form">
+     <label for="profile-delete-confirm">Type DELETE to confirm<input type="text" id="profile-delete-confirm" autocomplete="off" required></label>
+     <button>Delete my account</button>
+    </form>
+    <p id="profile-delete-msg" class="form-status" role="status" aria-live="polite"></p>
+   </section>
+   <p><a href="privacy.html" style="color:inherit">Privacy policy</a></p>
   </div>
  </main>
 </div>
-<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script crossorigin="anonymous" integrity="sha384-sLWJsCmP+Z4Qn+HgF7Hi64Djta4fZMu0fcgi3uUL3GFV/ubx2G86LPOuMf7+ZIyX" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script src="i18n.js"></script>
 <script src="config.js"></script>
 <script src="profile.js"></script>
 </body>

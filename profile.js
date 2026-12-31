@@ -70,6 +70,22 @@ $('profile-password-form').onsubmit=async e=>{
  finally{setBusy(form,false)}
 };
 
+$('profile-delete-form').onsubmit=async e=>{
+ e.preventDefault();
+ const form=e.currentTarget;
+ if($('profile-delete-confirm').value.trim()!=='DELETE'){setStatus('profile-delete-msg','Type DELETE in capital letters to confirm.');return}
+ setBusy(form,true);
+ setStatus('profile-delete-msg','Deleting your account…');
+ try{
+  const {error}=await client.rpc('delete_own_account');
+  if(error){setStatus('profile-delete-msg',error.message);return}
+  localStorage.removeItem('mp:'+currentUser.id);localStorage.removeItem('mp:uid');
+  await client.auth.signOut({scope:'local'});
+  location.replace('index.html');
+ }catch(error){setStatus('profile-delete-msg',message(error))}
+ finally{setBusy(form,false)}
+};
+
 async function loadProfile(){
  if(!client){
   setStatus('profile-load-status','Account services are not configured. Return to the dashboard for setup instructions.');
@@ -85,7 +101,7 @@ async function loadProfile(){
   currentUser=data.user;populate(currentUser);
   $('profile-content').hidden=false;
   $('profile-load-status').hidden=true;
-  document.querySelector('meta[name="theme-color"]').content=document.documentElement.dataset.theme==='light'?'#edf5f7':'#080d1f';
+  document.querySelector('meta[name="theme-color"]').content=document.documentElement.dataset.theme==='light'?'#f4f3ff':'#0a0840';
  }catch(error){setStatus('profile-load-status',message(error))}
 }
 

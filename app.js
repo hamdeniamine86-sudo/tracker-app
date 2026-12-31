@@ -3,7 +3,7 @@ const sb=window.supabase&&cfg.url.startsWith('https://')?supabase.createClient(c
 const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const date=k=>new Date(k+'T12:00'), today=()=>key(new Date());
 const shift=(k,n)=>{const d=date(k);d.setDate(d.getDate()+n);return key(d)};
-const fmt=(k,o)=>date(k).toLocaleDateString('en-GB',o);
+const fmt=(k,o)=>date(k).toLocaleDateString(window.LOCALE||'en-GB',o);
 const el=(tag,props,...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n};
 let uid=null,items={},sel=today(),month=sel.slice(0,7),shown=20,running,again,timer,channel;
 const status=s=>$('status').textContent=s;
@@ -56,7 +56,6 @@ const on=k=>all('task').filter(t=>occurs(t,k));
 const isDone=(t,k)=>!!get(t.id+'_'+k);
 const rate=days=>{let n=0,d=0;days.forEach(k=>on(k).forEach(t=>{n++;if(isDone(t,k))d++}));return n?Math.round(d/n*100):0};
 function removeTask(t){
- if(!confirm(t.data.repeat?'Stop repeating this task from this day?':'Delete this task?'))return;
  if(t.data.repeat&&sel>t.data.date)return put('task',t.id,{...t.data,end:shift(sel,-1)});
  const c=get(t.id+'_'+sel);if(c)drop(c);drop(t);
 }
@@ -73,7 +72,14 @@ const bar=(value,max,label)=>{
  meter.setAttribute('aria-valuemin','0');meter.setAttribute('aria-valuemax',String(max));meter.setAttribute('aria-valuenow',String(value));
  const i=el('i');i.style.width=(max?Math.min(100,value/max*100):0)+'%';meter.append(i);return meter;
 };
-const delBtn=(label,onclick)=>el('button',{type:'button',className:'x',textContent:'×',ariaLabel:label,onclick});
+function ask(text){
+ const box=el('dialog',{className:'confirm'}),form=el('form',{method:'dialog'},
+  el('div',{className:'trash',textContent:'🗑️',ariaHidden:'true'}),el('h2',{textContent:'Confirm deleting'}),el('p',{textContent:text}),
+  el('button',{value:'no',textContent:'Cancel',autofocus:true}),el('button',{value:'yes',className:'danger',textContent:'Delete'}));
+ box.append(form);document.body.append(box);box.showModal();
+ return new Promise(done=>box.onclose=()=>{box.remove();done(box.returnValue==='yes')});
+}
+const delBtn=(label,onclick,text=label+'?')=>el('button',{type:'button',className:'x',textContent:'×',ariaLabel:label,onclick:async()=>{if(await ask(text))onclick()}});
 const empty=text=>el('li',{className:'mute',textContent:text});
 const fill=(id,rows,text)=>$(id).replaceChildren(...(rows.length?rows:[empty(text)]));
 
@@ -82,24 +88,24 @@ function renderList(){
   const done=isDone(t,sel),cat=get(t.data.cat);
   const box=el('input',{type:'checkbox',checked:done,ariaLabel:done?'Mark '+t.data.title+' as not done':'Mark '+t.data.title+' complete',onchange:()=>put('check',t.id+'_'+sel,{task:t.id,date:sel,title:t.data.title,cat:t.data.cat},!box.checked)});
   const name=el('input',{type:'text',value:t.data.title,maxLength:200,ariaLabel:'Task name',onkeydown:e=>{if(e.key==='Enter')e.target.blur()},onchange:()=>{const v=name.value.trim();v?put('task',t.id,{...items[t.id].data,title:v}):name.value=t.data.title}});
-  const li=el('li',{className:done?'done':''},el('label',{className:'task-check'},box,el('span',{textContent:done?'Done':'Complete'})),name,el('small',{className:'task-repeat',textContent:t.data.repeat||''}),delBtn('Delete '+t.data.title,()=>removeTask(t)));
+  const li=el('li',{className:done?'done':''},el('label',{className:'task-check'},box,el('span',{textContent:done?'Done':'Complete'})),name,el('small',{className:'task-repeat',textContent:t.data.repeat||''}),delBtn('Delete '+t.data.title,()=>removeTask(t),t.data.repeat?'Stop repeating “'+t.data.title+'” from this day?':'Delete “'+t.data.title+'”?'));
   li.style.borderLeftColor=cat?cat.data.color:'transparent';return li;
  }),'No tasks for this day yet. Add one action above to get started.');
 }
 function render(){
  if(!uid)return;
- options($('cat'),'No category');options($('gcat'),'All categories');
+ options($('cat'),'No category');
  const now=today(),a=on(sel),n=a.filter(t=>isDone(t,sel)).length;
  $('day').textContent=sel===now?'Today':fmt(sel,{weekday:'short',day:'numeric',month:'short'});
  $('jump').value=sel;$('today').hidden=sel===now;
  $('task-progress').hidden=!a.length;
  $('meter').style.width=rate([sel])+'%';$('count').textContent=n+' of '+a.length+' complete';
  $('task-meter').setAttribute('aria-valuemin','0');$('task-meter').setAttribute('aria-valuemax',String(a.length||1));$('task-meter').setAttribute('aria-valuenow',String(n));
- if(document.activeElement?.ariaLabel!=='Task name')renderList();
+ if(!document.activeElement?.matches('#list input[type=text]'))renderList();
 
  const first=date(month+'-01'),len=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
  $('month').textContent=fmt(month+'-01',{month:'long',year:'numeric'});
- $('cal').replaceChildren(...['Mo','Tu','We','Th','Fr','Sa','Su'].map(d=>el('small',{textContent:d})),
+ $('cal').replaceChildren(...Array.from({length:7},(_,i)=>el('small',{textContent:fmt(shift('2024-01-01',i),{weekday:'short'})})),
   ...Array.from({length:(first.getDay()+6)%7},()=>el('span')),
   ...Array.from({length:len},(_,i)=>{
    const k=month+'-'+String(i+1).padStart(2,'0'),t=on(k),p=rate([k]);
@@ -107,21 +113,21 @@ function render(){
    b.style.setProperty('--p',p+'%');return b}));
 
  const checks=all('check').sort((x,y)=>y.data.date.localeCompare(x.data.date));
- fill('goals-list',all('goal').map(g=>{
-  const d=g.data,c=checks.filter(x=>x.data.date>=d.from&&(!d.cat||x.data.cat===d.cat)).length;
-  const completed=Math.min(c,d.target),info=el('div',{className:'grow goal-info'});
-  info.append(el('div',{className:'goal-heading'},el('b',{textContent:d.title}),el('small',{className:'goal-count',textContent:completed>=d.target?'Target reached':completed+' of '+d.target+' tasks'})));
-  const category=get(d.cat);if(category)info.append(el('small',{className:'goal-category',textContent:'Category: '+category.data.name}));
-  info.append(bar(completed,d.target,'Progress for '+d.title));
-  return el('li',{className:'goal-item'},info,delBtn('Delete goal: '+d.title,()=>confirm('Delete this goal?')&&drop(g)));
- }),'No goals yet. Create one above to track its completed-task target.');
+ fill('goals-list',all('goal').sort((a,b)=>!!a.data.done-!!b.data.done||(a.data.due||'9').localeCompare(b.data.due||'9')).map(g=>{
+  const d=g.data,left=d.due?Math.round((date(d.due)-date(now))/864e5):null;
+  const note=d.done?'Done':left===null?'No date':(left<0?'Late: was due ':'By ')+fmt(d.due,{day:'numeric',month:'short',year:'numeric'});
+  const box=el('input',{type:'checkbox',checked:!!d.done,ariaLabel:'Mark goal done: '+d.title,onchange:()=>put('goal',g.id,{...d,done:box.checked})});
+  return el('li',{className:d.done?'done':''},el('label',{},box),el('span',{className:'grow'},el('b',{textContent:d.title}),el('br',{}),el('small',{textContent:note})),delBtn('Delete goal: '+d.title,()=>drop(g)));
+ }),'No goals yet. Add your first one above.');
  fill('cats',all('cat').map(c=>{
   const dot=el('span',{className:'dot'});dot.style.background=c.data.color;
-  return el('li',{},dot,el('span',{className:'grow',textContent:c.data.name}),delBtn('Delete category',()=>confirm('Delete this category?')&&drop(c)));
+  return el('li',{},dot,el('span',{className:'grow',textContent:c.data.name}),delBtn('Delete category '+c.data.name,()=>drop(c)));
  }),'No categories yet.');
 
  const days=new Set(checks.map(c=>c.data.date));
  let d=days.has(now)?now:shift(now,-1),streak=0;while(days.has(d)){streak++;d=shift(d,-1)}
+ if(!$('streak-note'))$('day').after(el('small',{id:'streak-note'}));
+ $('streak-note').textContent=streak+' day streak';
  const week=Array.from({length:7},(_,i)=>shift(now,i-6));
  const flame=document.createElementNS('http://www.w3.org/2000/svg','svg');
  flame.setAttribute('viewBox','0 0 24 24');flame.setAttribute('aria-hidden','true');
@@ -152,9 +158,10 @@ $('more').onclick=()=>{shown+=50;render()};
 const form=(id,field,save)=>$(id).onsubmit=e=>{e.preventDefault();const v=$(field).value.trim();if(!v)return;save(v,crypto.randomUUID());$(field).value=''};
 form('add','new',(title,id)=>put('task',id,{title,date:sel,cat:$('cat').value,repeat:$('repeat').value,created:Date.now()}));
 form('addcat','cname',(name,id)=>put('cat',id,{name,color:$('color').value}));
-form('addgoal','gname',(title,id)=>put('goal',id,{title,cat:$('gcat').value,target:Math.max(1,+$('target').value||10),from:today()}));
+form('addgoal','gname',(title,id)=>put('goal',id,{title,due:$('gdue').value,done:false}));
+$('gdue').value=(new Date().getFullYear()+(new Date().getMonth()===11?1:0))+'-12-31';
 
-const setTheme=t=>{document.documentElement.dataset.theme=t;document.querySelector('meta[name="theme-color"]')?.setAttribute('content',t==='dark'?'#080d1f':'#edf5f7');try{localStorage.setItem('mp:theme',t)}catch(e){}};
+const setTheme=t=>{document.documentElement.dataset.theme=t;document.querySelector('meta[name="theme-color"]')?.setAttribute('content',t==='dark'?'#0a0840':'#f4f3ff');try{localStorage.setItem('mp:theme',t)}catch(e){}};
 setTheme(localStorage.getItem('mp:theme')||'dark');
 $('theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 const setPalette=p=>{const palette=p==='woman'?'woman':'men';document.documentElement.dataset.palette=palette;$('palette').value=palette;try{localStorage.setItem('mp:palette',palette)}catch(e){}};
@@ -169,12 +176,13 @@ const setSettingsOpen=open=>{
 };
 $('settings-toggle').onclick=()=>setSettingsOpen($('settings-layer').hidden);
 $('settings-close').onclick=()=>setSettingsOpen(false);
+$('settings-profile').onclick=()=>setSettingsOpen(false);
 $('settings-backdrop').onclick=()=>setSettingsOpen(false);
 document.addEventListener('keydown',e=>{
  if($('settings-layer').hidden)return;
  if(e.key==='Escape'){setSettingsOpen(false);return}
  if(e.key!=='Tab')return;
- const buttons=[...$('settings-menu').querySelectorAll('button:not(:disabled),a[href]')],first=buttons[0],last=buttons[buttons.length-1];
+ const buttons=[...$('settings-menu').querySelectorAll('button:not(:disabled),a[href],select')],first=buttons[0],last=buttons[buttons.length-1];
  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
 });
@@ -192,6 +200,13 @@ function show(id){
  channel=sb.channel('items-'+id+'-'+Date.now()).on('postgres_changes',{event:'*',schema:'public',table:'items',filter:'user_id=eq.'+id},later).subscribe();
 }
 const msg=s=>$('msg').textContent=s;
+document.querySelectorAll('[data-mode]').forEach(tabButton=>tabButton.onclick=()=>{
+ const mode=tabButton.dataset.mode;
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b===tabButton)));
+ $('auth-go').value=mode;$('auth-go').textContent=mode==='register'?'Create account':'Log in';
+ $('password').autocomplete=mode==='register'?'new-password':'current-password';
+ msg('');
+});
 $('login').onsubmit=async e=>{
  e.preventDefault();if(!sb)return;
  const creds={email:$('email').value.trim(),password:$('password').value};
@@ -202,7 +217,7 @@ $('login').onsubmit=async e=>{
 };
 $('out').onclick=async()=>{
  await sync();
- if(Object.values(items).some(r=>r.dirty)&&!confirm('Some changes aren’t synced and will be lost. Log out?'))return;
+ if(Object.values(items).some(r=>r.dirty)&&!confirm(T('Some changes aren’t synced and will be lost. Log out?')))return;
  const u=uid;await sb.auth.signOut({scope:'local'});
  localStorage.removeItem('mp:'+u);localStorage.removeItem('mp:uid');show(null);
 };
